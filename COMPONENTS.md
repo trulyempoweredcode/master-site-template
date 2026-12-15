@@ -76,6 +76,8 @@ Add `hero--reverse` when the brief says Hero reversed: yes (classic / half / slo
 - **`.icon-box`** - icon + heading + text block. Variants: `--card`, `--left`.
 - **`.card__image-wrap--square`** (**v1.7.20**) - on the `.card__image-wrap` of a `.card--image-top`: a 1:1 box, so a square picture (a child's drawing, a logo) shows whole instead of cropped to 4:3.
 - **`.card__icon--bold`** (**v1.7.20**) - on a `.card__icon`: a 64px solid disc in the primary colour with a 32px white icon, for bright, child-friendly sites. Works on alt sections and bands.
+- **`.card__more`** (**v1.7.32**) - a `<details class="card__more">` at the end of a `.card__body`: its `<summary class="btn ...">` opens the longer text in `.card__more-body` on the page, in place of a pop-up. Use for a row of tiers or services in `.grid--3` that each have a "Read more" (ravenastrology.co.uk). Closed cards keep equal heights; while one is open the row stops stretching.
+- **`.card__image-wrap--circle`** (**v1.7.32**) - on the `.card__image-wrap` of a `.card--image-top`: a round photo, centred, `--card-circle-size` across (default 200px).
 - **`.image-card`** — image-led card pattern.
 - **`.overlay-card`** — text overlay over a photo.
 - **`.bento`** — bento-grid layout for varied card sizes.
@@ -286,6 +288,9 @@ Each falls back to the old value, so a site changes only when its `theme.css` `:
 - **`--heading-weight`**, **`--hero-heading-color`**, **`--footer-brand-color`**, **`--nav-title-color`**, **`--nav-title-font`**, **`--intro-align`** (**v1.7.25**) - heading weight (h1 to h6 and the brand name; 400 for a regular-weight serif), the light hero h1 colour, the `.footer--simple` brand name colour, the tagline colour and font, and the vertical alignment of `.intro__inner` (start puts a portrait level with the heading). Added so a converted site keeps its own look in tokens, not in new components.
 - **`--nav-call-phone-display`** (**v1.7.25**) - set `flex` to show tap-to-call (the `.nav__contact-item` holding a `tel:` link) on its own line under the brand below 900px, where the two-tier contact row is otherwise hidden.
 - **`--nav-title-phone-display`** - set `none` to drop the tagline under the brand name below 480px, where a logo, a name and a two-line tagline outgrow the 72px bar (default shown).
+- **`--font-ui`** (**v1.7.32**) - a second font for the menu links and every `.btn` (default the body font). Import it in `theme.css` beside the others; for a site whose old menu and buttons were a sans under a serif body (ravenastrology.co.uk: Roboto under Noto Serif).
+- **`--hero-overlay`** / **`--page-header-overlay`** (**v1.7.32**) - the shade over the photo in `.hero--image` and `.page-header--image` (default a 40-60% black gradient). Set a lighter gradient for a bright photo the client wants kept bright; keep the white heading at 4.5:1 over the lightest part.
+- **`--footer-social-size`**, **`--footer-social-icon`**, **`--footer-social-bg`**, **`--footer-social-color`** (**v1.7.32**) - the footer social discs: size (default 36px), glyph size (16px), disc colour (10% white) and glyph colour (75% white). Hover stays the primary colour.
 
 ## v1.7.26: the looks Elementor sites are built from
 

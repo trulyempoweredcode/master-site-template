@@ -95,11 +95,8 @@
 }
 
 .nav__link {
+  font-family: var(--font-ui, inherit); /* v1.7.32 hook */
   font-size: var(--text-base);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text);
-  transition: color var(--transition-fast);
-  position: relative;
   padding: var(--space-xs) 0;
   white-space: nowrap;
 }
@@ -1505,7 +1502,7 @@ body:has(.nav__mobile--from-scroll.nav__mobile--open) .nav-scroll__toggle-bar:nt
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.6) 100%);
+  background: var(--hero-overlay, linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.6) 100%)); /* v1.7.32 hook */
   z-index: 1;
 }
 
@@ -3556,7 +3553,7 @@ a.card--service:hover .card__link {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.45) 100%);
+  background: var(--page-header-overlay, linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.45) 100%)); /* v1.7.32 hook */
 }
 
 .page-header--image .container {
@@ -6305,14 +6302,14 @@ a.card--service:hover .card__link {
 
 .footer__social a,
 .footer__social-link {
-  width: 36px;
-  height: 36px;
+  width: var(--footer-social-size, 36px); /* v1.7.32 hooks: size, disc and glyph colours */
+  height: var(--footer-social-size, 36px);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--footer-social-bg, rgba(255, 255, 255, 0.1));
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--footer-social-color, rgba(255, 255, 255, 0.75));
   transition: all var(--transition-fast);
 }
 
@@ -6324,8 +6321,8 @@ a.card--service:hover .card__link {
 
 .footer__social a svg,
 .footer__social-link svg {
-  width: 16px;
-  height: 16px;
+  width: var(--footer-social-icon, 16px);
+  height: var(--footer-social-icon, 16px);
 }
 
 /* Footer hours list */
@@ -12837,4 +12834,71 @@ body::after {
 }
 @media (min-width: 768px) {
   .contact-grid--form-first .contact-info .cta-banner__buttons { justify-content: flex-start; }
+}
+
+/* =============================================
+   v1.7.32 - CARD WITH ITS "MORE" OPENING IN PLACE (.card__more)
+   AND A ROUND CARD PHOTO (.card__image-wrap--circle)
+   A row of cards where each one opens its longer text on the page instead
+   of in a pop-up (ravenastrology.co.uk: three reading tiers side by side,
+   each with a "Discover More"). Native <details>, so no JS, and it works
+   with a keyboard and on phones where pop-ups do not.
+     <div class="grid grid--3">
+       <div class="card card--image-top text-center">
+         <div class="card__image-wrap card__image-wrap--circle"><img class="card__image" src="" alt=""></div>
+         <div class="card__body">
+           <h3 class="card__title">Title</h3>
+           <p class="card__text">Summary</p>
+           <details class="card__more">
+             <summary class="btn btn--accent">Discover More</summary>
+             <div class="card__more-body"><p>The longer text.</p></div>
+           </details>
+         </div>
+       </div>
+     </div>
+   Closed, the cards in a row keep equal heights with their buttons level.
+   While one is open the row stops stretching, so its neighbours keep their
+   own height instead of turning into tall empty boxes.
+   ============================================= */
+.card__more {
+  margin-top: auto;
+}
+
+.card__more > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.card__more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.card__more-body {
+  padding-top: var(--space-lg);
+  text-align: left;
+}
+
+.card__more-body > * + * {
+  margin-top: var(--space-md);
+}
+
+.card__more-body img {
+  border-radius: var(--aesthetic-radius);
+}
+
+.grid:has(.card__more[open]) {
+  align-items: start;
+}
+
+.card:has(.card__more[open]):hover {
+  transform: none;
+}
+
+.card--image-top .card__image-wrap--circle {
+  width: var(--card-circle-size, 200px);
+  max-width: calc(100% - 2 * var(--space-xl));
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  margin: var(--space-xl) auto 0;
+  flex-shrink: 0;
 }

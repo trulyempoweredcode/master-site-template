@@ -261,7 +261,7 @@ strong {
   justify-content: center;
   gap: var(--space-sm);
   padding: var(--btn-padding, var(--space-md) var(--space-xl)); /* v1.7.26 hooks: padding, size, weight, capitals */
-  font-family: var(--font-body);
+  font-family: var(--font-ui, var(--font-body)); /* v1.7.32 hook: a second font for menu and buttons */
   font-size: var(--btn-font-size, var(--text-base));
   font-weight: var(--btn-weight, var(--font-weight-medium));
   text-transform: var(--btn-transform, none);
