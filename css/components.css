@@ -7055,7 +7055,7 @@ a.card--service:hover .card__link {
 }
 
 .blog-post__body h2 {
-  font-size: var(--text-xl);
+  font-size: max(var(--text-xl), calc(var(--text-h3-desktop) * 1.15)); /* v1.7.32: never smaller than the h3 under it */
   margin-top: var(--space-2xl);
   margin-bottom: var(--space-md);
 }
