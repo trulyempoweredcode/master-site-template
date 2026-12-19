@@ -7212,6 +7212,102 @@ a.card--service:hover .card__link {
   }
 }
 
+/* v1.7.32: a post with a right-hand column (.blog-post-layout + .blog-sidebar).
+   <div class="container blog-post-layout"> holds the usual <div class="blog-post">
+   then <aside class="blog-sidebar">. Two columns from 1024px; below that the
+   column follows the post. .blog-post__share stays inside .blog-post, straight
+   after __body: the editor finds a post's text by that pair.
+   Inside the column: .blog-sidebar__block (one per group), .blog-sidebar__heading,
+   and .post-list, a compact list of posts (__item link, __image, __title, __excerpt).
+   A form goes in a .card block. */
+.blog-post-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3xl);
+}
+
+.blog-post-layout > .blog-post {
+  max-width: none;
+  margin: 0;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .blog-post-layout {
+    grid-template-columns: minmax(0, 1fr) var(--blog-sidebar-width, 340px);
+    align-items: start;
+  }
+}
+
+.blog-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xl);
+  min-width: 0;
+}
+
+.blog-sidebar__heading {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  color: var(--color-text-heading);
+  line-height: 1.3;
+  margin-bottom: var(--space-lg);
+}
+
+.blog-sidebar .card .blog-sidebar__heading {
+  text-align: center;
+}
+
+.post-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.post-list__item {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: start;
+  color: inherit;
+  text-decoration: none;
+}
+
+.post-list__image {
+  width: 96px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--aesthetic-radius);
+}
+
+.post-list__title {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-heading);
+  line-height: 1.35;
+  margin-bottom: var(--space-xs);
+  transition: color var(--transition-fast);
+}
+
+.post-list__item:hover .post-list__title {
+  color: var(--color-primary);
+}
+
+.post-list__excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--color-text-light);
+  line-height: 1.5;
+}
+
 /* =============================================
    BLOG: LISTING GRID
    Grid of blog cards with image + title + date.
