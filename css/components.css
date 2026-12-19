@@ -7158,6 +7158,60 @@ a.card--service:hover .card__link {
   height: 18px;
 }
 
+/* v1.7.32: previous / next post links at the foot of a post (.blog-post__nav).
+   Sits inside .blog-post after the share row. A post with no older or newer
+   neighbour leaves that link out; --next always keeps the right-hand column. */
+.blog-post__nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-lg);
+  margin-top: var(--space-2xl);
+  padding-top: var(--space-2xl);
+  border-top: 1px solid var(--color-border-light);
+}
+
+.blog-post__nav-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  text-decoration: none;
+  color: var(--color-text-heading);
+}
+
+.blog-post__nav-link--next {
+  grid-column: 2;
+  text-align: right;
+}
+
+.blog-post__nav-label {
+  font-family: var(--font-ui, var(--font-body));
+  font-size: var(--text-sm);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-light);
+}
+
+.blog-post__nav-title {
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.35;
+  transition: color var(--transition-fast);
+}
+
+.blog-post__nav-link:hover .blog-post__nav-title {
+  color: var(--color-primary);
+}
+
+@media (max-width: 600px) {
+  .blog-post__nav {
+    grid-template-columns: 1fr;
+  }
+  .blog-post__nav-link--next {
+    grid-column: 1;
+    text-align: left;
+  }
+}
+
 /* =============================================
    BLOG: LISTING GRID
    Grid of blog cards with image + title + date.

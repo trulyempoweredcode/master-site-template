@@ -172,7 +172,8 @@ Add `hero--reverse` when the brief says Hero reversed: yes (classic / half / slo
 
 - **`.blog-grid`** + **`.blog-card`**: blog index listing. Slots: `__image`, `__category` (v1.7.14, small primary-colour label above the date), `__date`, `__title`, `__excerpt`, `__link`. `.blog-empty` is the no-posts message and spans the whole grid. Since v1.7.15 the Read more link is pinned to the bottom of each card and a lone card on the last row is centred.
 - **`.blog-filters`** + **`.blog-filter`** (`--active`) (v1.7.14): category filter pills, same look as `.shop-filter`. A SIBLING above `.blog-grid` (`<div class="container blog-filters">`), never inside it. `BlogListingHtml` emits it with its click script once a blog has 2+ categories and removes both when it drops to one; do not hand-place it.
-- **`.blog-post`** + slots `__hero`, `__meta`, `__author`, `__share` — single post page.
+- **`.blog-post`** + slots `__hero`, `__meta`, `__author`, `__share` - single post page.
+- **`.blog-post__nav`** (**v1.7.32**) - previous and next post links after `__share`, inside `.blog-post`: `<nav class="blog-post__nav" aria-label="More posts">` holding `a.blog-post__nav-link` (add `--next` to the newer one) with `span.blog-post__nav-label` ("Previous" / "Next") and `span.blog-post__nav-title`. Leave a link out when there is no neighbour. More posts under a post are the ordinary `.blog-grid` of `.blog-card`s in their own section.
 
 ## Gallery / media
 
