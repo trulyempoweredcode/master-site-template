@@ -91,7 +91,7 @@ pages to matching values.
 `GAUNTLET-PROMPT.md` carries the reasoning for this shape. What follows is the flat checklist.
 **Anything not on this list is a decision you make, record, and carry on from** — not a question
 to hold the build open for. Never stop to generate an image, choose a component, write copy the
-client already supplied, or push to the GitHub Pages preview.
+client already supplied, or publish the preview.
 
 **Planned — both happen on every build:**
 
@@ -439,7 +439,7 @@ base.css MUST load first, then components.css, then theme.css LAST so client-spe
 **Every page must have:**
 - Full SEO head (from head.html template) with unique title, description, OG tags, structured data
 - CSS in correct order: base → components → theme (see above)
-- Favicon as a real file: `images/favicon.png` (96×96, generated from the client logo) + `images/apple-touch-icon.png` (180×180), linked with relative paths. NEVER a data: URI (Google can't crawl it → generic globe in search results) and NEVER a root-absolute `/favicon.*` path (404s on GitHub Pages project sites)
+- Favicon as a real file: `images/favicon.png` (96×96, generated from the client logo) + `images/apple-touch-icon.png` (180×180), linked with relative paths. NEVER a data: URI (Google can't crawl it → generic globe in search results) and NEVER a root-absolute `/favicon.*` path (404s on the preview, which lives in a folder)
 - `loading="lazy"` on every content `<img>` EXCEPT an above-the-fold hero/LCP image (which stays eager so it isn't deferred), plus descriptive `alt` on all of them
 - Correct nav link highlighting (`nav__link--active`)
 - Cookie consent + back-to-top HTML before `</body>`
@@ -472,7 +472,7 @@ base.css MUST load first, then components.css, then theme.css LAST so client-spe
 
 ### 2d. Contact form setup
 
-Client sites are hosted on GitHub Pages (static — no PHP). Forms POST to the AI Site Editor API.
+Client sites are hosted on their own 20i package (static — no PHP). Forms POST to the AI Site Editor API.
 
 1. Set the form `action` to `https://editmy.site/api/form/{site_id}` — use the **exact literal token `{site_id}`** (lowercase, in braces). Do NOT substitute `SITE_ID`, a placeholder of your own, or anything else: the CMS auto-connect (`SiteController::fixFormPlaceholdersInRepo`) matches ONLY the literal needle `editmy.site/api/form/{site_id}` and rewrites it to the real numeric ID when the admin registers the site (or clicks "fix form"). Any other placeholder will silently fail to match — the form stays unconnected and drops submissions.
 2. The form must use `method="POST"` and class `form` (main.js handles AJAX submission via `fetch`)
@@ -789,17 +789,16 @@ Address the client directly in second person ("you", "your", "please confirm"). 
 
 ## Phase 4: Git Setup and Deploy
 
-Creating the GitHub repo and turning on Pages is part of the build — do NOT ask the user to pre-create the repo.
+Creating the repo and publishing the preview is part of the build — do NOT ask the user to pre-create the repo.
 
 1. Initialise git repo in the client site directory
 2. Create initial commit with all files
 3. Create the repo under the org and push in one step:
-   `gh repo create trulyempoweredcode/{domain} --public --source=. --remote=origin --push`
-   (Repos are PUBLIC — GitHub Pages project sites on the org's github.io require it. If the repo already exists, instead: `git remote add origin git@github.com:trulyempoweredcode/{domain}.git` then `git push -u origin main`.)
-4. Enable GitHub Pages on the `main` branch (root) via the API:
-   `echo '{"source":{"branch":"main","path":"/"}}' | gh api -X POST repos/trulyempoweredcode/{domain}/pages --input -`
-   A `409` means Pages is already on — ignore it. (UI equivalent: repo Settings → Pages → Branch `main`, folder `/root`.)
-5. Report the preview URL: `https://trulyempoweredcode.github.io/{domain}/` (the first Pages build takes ~1 minute to go live).
+   `gh repo create trulyempoweredcode/{domain} --private --source=. --remote=origin --push`
+   (PRIVATE: it only stores the code. No website of ours is served from GitHub, whose terms ban business sites: Rick, 22-12-2026. If the repo already exists, instead: `git remote add origin git@github.com:trulyempoweredcode/{domain}.git` then `git push -u origin main`.)
+4. Publish the preview on our own 20i hosting, from the Ai-Editor folder: `python scripts/publish_preview.py {domain}`
+   It copies the site, asks for every page and exits 1 if any does not answer. Run it again after EVERY change; a git push alone never updates the preview. NEVER turn on GitHub Pages.
+5. Report the preview URL: `https://previews.pwgdemos.co.uk/{domain}/` (it shows at once; search engines are told to stay away).
 
 ---
 
@@ -867,7 +866,7 @@ Then verify the remaining manual items:
 - [ ] robots.txt exists with sitemap reference
 - [ ] sitemap.xml lists all public pages and no noindex page (never privacy.html or cookies-policy.html; the CMS generator enforces this since 2026-10-01, D135)
 - [ ] CSS link order is base → components → theme on every page (theme LAST, or overrides break)
-- [ ] Favicon is a real file on every page: images/favicon.png 96×96 from the client logo (never a data: URI — Google can't crawl it; never root-absolute /favicon.* — 404s on GitHub Pages)
+- [ ] Favicon is a real file on every page: images/favicon.png 96×96 from the client logo (never a data: URI — Google can't crawl it; never root-absolute /favicon.*, which 404s on the preview)
 - [ ] og:image on every indexable page; homepage + about use a square practitioner headshot (≥600×600) when the business is person-led, with a Person/primaryImageOfPage JSON-LD block outside the PROFILE markers
 - [ ] Every non-hero <img> has loading="lazy" (the hero/LCP image stays eager)
 - [ ] No console errors
