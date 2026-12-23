@@ -846,4 +846,102 @@
     scrubUpdate();
   }
 
+  /* -----------------------------------------
+     BLOG POST: MORE POSTS AND PREVIOUS / NEXT (v1.7.32)
+     A post's .post-list[data-from="blog"] and .blog-post__nav[data-from="blog"]
+     are rebuilt from ../blog.html, so every post stays current when a post is
+     added or removed in the editor, with no other post file rewritten. The
+     list shows the newest posts except this one (data-count, default 3). If
+     blog.html cannot be read, whatever the page already holds stays.
+     ----------------------------------------- */
+  var morePosts = document.querySelector('.post-list[data-from="blog"]');
+  var postNav = document.querySelector('.blog-post__nav[data-from="blog"]');
+
+  if ((morePosts || postNav) && window.fetch && window.DOMParser) {
+    var bare = function (u) {
+      return (u || '').split(/[?#]/)[0].replace(/^.*\//, '').replace(/\.html$/, '');
+    };
+    var here = bare(location.pathname);
+    var fromRoot = function (src) {
+      return /^(https?:)?\/\//.test(src) || src.charAt(0) === '/' ? src : '../' + src;
+    };
+    var el = function (tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text) n.textContent = text;
+      return n;
+    };
+
+    fetch('../blog.html', { credentials: 'same-origin' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('blog.html ' + r.status);
+        return r.text();
+      })
+      .then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var posts = [];
+        Array.prototype.forEach.call(doc.querySelectorAll('.blog-card'), function (card) {
+          var a = card.querySelector('.blog-card__title a');
+          if (!a) return;
+          var img = card.querySelector('img');
+          var ex = card.querySelector('.blog-card__excerpt');
+          posts.push({
+            href: (a.getAttribute('href') || '').replace(/^blog\//, ''),
+            title: a.textContent.trim(),
+            img: img ? img.getAttribute('src') || '' : '',
+            alt: img ? img.getAttribute('alt') || '' : '',
+            excerpt: ex ? ex.textContent.trim() : ''
+          });
+        });
+        if (!posts.length) return;
+        var at = -1;
+        posts.forEach(function (p, k) { if (bare(p.href) === here) at = k; });
+
+        if (morePosts) {
+          var max = parseInt(morePosts.getAttribute('data-count'), 10) || 3;
+          var items = posts.filter(function (p, k) { return k !== at; }).slice(0, max);
+          if (items.length) {
+            morePosts.innerHTML = '';
+            items.forEach(function (p) {
+              var li = el('li');
+              var link = el('a', 'post-list__item');
+              link.href = p.href;
+              if (p.img) {
+                var im = el('img', 'post-list__image');
+                im.src = fromRoot(p.img);
+                im.alt = p.alt;
+                im.loading = 'lazy';
+                im.width = 96;
+                im.height = 72;
+                link.appendChild(im);
+              }
+              var words = el('span');
+              words.appendChild(el('span', 'post-list__title', p.title));
+              if (p.excerpt) words.appendChild(el('span', 'post-list__excerpt', p.excerpt));
+              link.appendChild(words);
+              li.appendChild(link);
+              morePosts.appendChild(li);
+            });
+          }
+        }
+
+        if (postNav && at >= 0) {
+          var older = posts[at + 1];
+          var newer = posts[at - 1];
+          postNav.innerHTML = '';
+          [[older, 'Previous', '', 'prev'], [newer, 'Next', ' blog-post__nav-link--next', 'next']].forEach(function (s) {
+            if (!s[0]) return;
+            var link = el('a', 'blog-post__nav-link' + s[2]);
+            link.href = s[0].href;
+            link.rel = s[3];
+            link.appendChild(el('span', 'blog-post__nav-label', s[1]));
+            link.appendChild(el('span', 'blog-post__nav-title', s[0].title));
+            postNav.appendChild(link);
+          });
+        }
+        if (postNav) postNav.style.display = postNav.querySelector('a') ? '' : 'none';
+      })
+      .catch(function () {});
+  }
+
 })();
