@@ -395,7 +395,7 @@ For each page, use the master template HTML structure:
 - Nav using the **master template nav component** (see below)
 - `<main id="main">` wrapping all content
 - Footer with 4-column layout
-- Cookie consent banner
+- Cookie notice (copy it from the master template; one OK button)
 - Back-to-top button
 - `<script src="js/main.js">` at the end
 
@@ -421,6 +421,7 @@ For grouping pages under a parent (e.g. "Treatments" with child pages):
 - Wrap in `<div class="nav__dropdown">`
 - Trigger button: `<button class="nav__link nav__dropdown-trigger">` with `nav__chevron` SVG
 - Menu: `<div class="nav__dropdown-menu">` containing `<a class="nav__link nav__link--child">` links
+- `main.js` opens it from the keyboard and keeps `aria-expanded` right. Never add a script of your own for this
 - Mobile: use `nav__mobile-group` > `nav__mobile-parent` + `nav__mobile-expand` + `nav__mobile-children[hidden]`
 
 **Hero padding — solid vs transparent nav:**
@@ -442,7 +443,7 @@ base.css MUST load first, then components.css, then theme.css LAST so client-spe
 - Favicon as a real file: `images/favicon.png` (96×96, generated from the client logo) + `images/apple-touch-icon.png` (180×180), linked with relative paths. NEVER a data: URI (Google can't crawl it → generic globe in search results) and NEVER a root-absolute `/favicon.*` path (404s on the preview, which lives in a folder)
 - `loading="lazy"` on every content `<img>` EXCEPT an above-the-fold hero/LCP image (which stays eager so it isn't deferred), plus descriptive `alt` on all of them
 - Correct nav link highlighting (`nav__link--active`)
-- Cookie consent + back-to-top HTML before `</body>`
+- Cookie notice + back-to-top HTML before `</body>`
 - Site credit link after footer section comment (outside section comments — not editable by AI editor)
   - The template credit links to `https://www.therapywebgenie.com/website-design/` and the visible text "Website design by Therapy Webgenie" (no heart, no "made with": it wrapped on mobile), where only "Therapy Webgenie" is the link (keep the anchor as the plain brand name). On every page, swap the href and the word(s) before "website design" to match the client's profession, using the table below. If none fits, leave the default. This is the ONE table of credit pages; the WordPress prompt points here.
     - **The link is always `rel="noopener nofollow"`** (Rick, 10-10-2026). Google's spam policies name "widely distributed links in the footers or templates of various sites" as link spam unless they carry `rel="nofollow"` or `rel="sponsored"`, and one credit on every page of every client site is exactly that pattern. Never make the profession words the link: keyword-rich anchors across many sites are the other pattern the same policy names. Settled (Rick, 10-10-2026): he asked whether dropping `nofollow` would give therapywebgenie.com more link value; decision KEEP, because footer credits are discounted anyway and a followed one risks an unnatural-links action on the site that wins the clients. Link value comes from editorial links (client case studies, directories), not the footer.
@@ -467,8 +468,8 @@ base.css MUST load first, then components.css, then theme.css LAST so client-spe
 - Inner page headers: use `page-header--image` for sites with dark/image homepage heroes, use default `page-header` for light homepage heroes. Only use `page-header--image` if the client has page-specific imagery.
 
 **Every site must include these auto-generated pages (no client input needed):**
-- `cookies-policy.html` — generated from `master-site-template/cookies-policy.html` template. Replace `{{BUSINESS_NAME}}`, `{{BUSINESS_TAGLINE}}`, `{{CTA_TEXT}}`, `{{DATE}}`, `{{CONTACT_EMAIL}}`, `{{CONTACT_PHONE}}`, and `{{FOOTER}}` with the client's details. This page is `noindex` — it exists for compliance, not SEO. Add it to the footer legal links alongside Privacy Policy.
-- `privacy.html` — generated from `master-site-template/privacy.html` template. Replace `{{BUSINESS_NAME}}`, `{{BUSINESS_TAGLINE}}`, `{{CTA_TEXT}}`, `{{DATE}}`, `{{CONTACT_EMAIL}}`, `{{CONTACT_PHONE}}`, `{{CONTACT_ADDRESS}}`, and `{{FOOTER}}` with the client's details. Adapt industry-specific language if needed. This page is `noindex`.
+- `cookies-policy.html` - generated from `master-site-template/cookies-policy.html` template. Replace `{{BUSINESS_NAME}}`, `{{BUSINESS_TAGLINE}}`, `{{CTA_TEXT}}`, `{{DATE}}`, `{{CONTACT_EMAIL}}`, `{{CONTACT_PHONE}}`, and `{{FOOTER}}` with the client's details. This page is `noindex` - it exists for compliance, not SEO. Add it to the footer legal links alongside Privacy Policy. **Take the wording of this page, `privacy.html` and the cookie notice from the master template, never from a demo or another client's site**: the template says only what is true of a site with no tracking, and it changes by itself when Google Analytics is added in Settings.
+- `privacy.html` - generated from `master-site-template/privacy.html` template. Replace `{{BUSINESS_NAME}}`, `{{BUSINESS_TAGLINE}}`, `{{CTA_TEXT}}`, `{{DATE}}`, `{{CONTACT_EMAIL}}`, `{{CONTACT_PHONE}}`, `{{CONTACT_ADDRESS}}`, and `{{FOOTER}}` with the client's details. Adapt industry-specific language if needed. Never add a claim the client has not made themselves (how long records are kept, a locked cabinet, encryption, a register or an insurer): add one only when the brief or their own site says so. This page is `noindex`.
 
 ### 2d. Contact form setup
 
@@ -550,6 +551,7 @@ Add these markers to every page so the portal's Settings panel can auto-inject b
   <!-- PROFILE:schema -->
   <!-- /PROFILE:schema -->
   ```
+- **Breadcrumb data** - every inner page Google can find needs it. Keep the block the template page carries, or leave it out and let `php scripts/finish_flat_site.php <site-dir>` write it from the page's own address and heading (it does the FAQ and article data too).
 
 The portal replaces content between these markers when the client saves Settings. Markers must be inline (same line). Surrounding HTML (SVGs, wrapper divs) stays outside markers so the design is preserved.
 
@@ -808,6 +810,7 @@ Creating the repo and publishing the preview is part of the build — do NOT ask
 (`verify_spec.py <site-dir> --preflight` has already run back in Phase 1g, before any page was
 laid out — if you cannot point at that run, the spec-lock never had a precondition.)
 
+0. `php scripts/finish_flat_site.php D:/claude-custom-projects/Ai-Editor-Sites/{domain}` (from the Ai-Editor repo root). It writes the breadcrumb, FAQ and article data, and makes the cookie notice and cookie policy agree with whether the site loads Google Analytics. New builds only, never an existing client's site.
 1. `python scripts/validate_site.py D:/claude-custom-projects/Ai-Editor-Sites/{domain}` (from the Ai-Editor repo root). It mechanically checks CSS order, heading hierarchy, section alternation, SECTION comments, PROFILE markers, form anti-spam fields, lazy loading, alt text, favicon paths, pricing-grid card counts, nav duplicates, titles/descriptions, robots.txt and sitemap coverage, **and layout variety** (a page of 3+ content bands that never once selects a library component is an ERROR; a single text container holding 400+ words is an ERROR — 900+ on a blog post is a warning, since clients author their own posts). **Fix every ERROR before continuing** — exit code must be 0. Warnings are judgment calls: resolve or consciously accept each one.
 2. `python scripts/verify_spec.py D:/claude-custom-projects/Ai-Editor-Sites/{domain} D:/claude-custom-projects/Ai-Editor-Sites/{domain}/build-spec.json` — the built site against the plan declared in Phase 1g. A page that quietly lost a component, a sibling that grew an extra band, or a token that stopped matching fails here. It also holds slice-first: if `slice_approved` is still `null` every page past the slice is an ERROR, so by delivery it must carry the timestamp of the user's Stop 1 approval.
 3. `python scripts/check_defect_ledger.py` — **every fault reported during this build has a row in `DEFECT-LEDGER.md`, written before its fix.** No row, no fix. The checker fails a gate cell naming a file that does not exist, a blank required cell, or a commit hash resolving in neither repo. If a script could have caught the fault and none does, the row says `OPEN:` plus what would catch it.
@@ -854,7 +857,7 @@ Then verify the remaining manual items:
 - [ ] Structured data (LocalBusiness JSON-LD) on homepage
 - [ ] OG and Twitter meta tags on every page
 - [ ] Mobile nav works (hamburger toggle)
-- [ ] Cookie consent banner present on every page (links to cookies-policy.html)
+- [ ] Cookie notice on every page (links to cookies-policy.html), and it matches what the site loads
 - [ ] cookies-policy.html exists with correct business details
 - [ ] Footer legal links include both Privacy Policy and Cookie Policy on every page
 - [ ] Site credit link present on every page (outside section comments), pointing at the client's profession page, not the homepage, with `rel="noopener nofollow"`

@@ -26,7 +26,7 @@ Every component is token-driven (uses `var(--color-*)`, `var(--space-*)`, `var(-
 - **`.back-to-top`** - floating back-to-top button.
 - **`.footer__logo`** (**v1.7.20**) - the brand mark as an `<img>` in `.footer__brand`, above `.footer__brand-name`, 72px tall (fixed, so a lazy-loaded logo never shifts the footer). Give the `<img>` its width and height attributes.
 - **`.page-frame`** (**v1.7.25**) - on `<body>`: the whole page (announcement bar, nav, main, footer) as a centred box over a full-page photograph, from 1024px; phones and tablets stay full width. The photo is a token in the site's `theme.css` `:root`: `--page-frame-image: url('../images/background.jpg');`. Optional `--page-frame-width` (1180px), `--page-frame-gap` (space above and below the box), `--page-frame-position`, `--page-frame-bg`. The fixed `.nav-scroll` bar keeps the box width. The look of many older client sites moving off Elementor (woodlandscounselling.co.uk, 30-10-2026).
-- **`.cookie-banner`** — GDPR cookie consent.
+- **`.cookie-banner`** - the cookie notice: one sentence, a link to the cookie policy and one `cookie-banner__accept` button ("OK"). It tells visitors, it does not ask: nothing waits for the button, so never word it as a choice (no "Accept / Decline"). The wording comes from the master template and must match what the site loads (`validate_site.py` fails it otherwise).
 - **`.site-credit`** — small "built by" credit row.
 
 ## Hero
@@ -277,6 +277,7 @@ Seven patterns the originals we are asked to match use and the library lacked. A
 Each falls back to the old value, so a site changes only when its `theme.css` `:root` sets one:
 
 - **`--btn-radius`** - the corner of every `.btn` (default `--aesthetic-radius`). Set `999px` for pill buttons that match a pill-shaped header button.
+- **`--btn-outline-color`** (**v1.7.33**) - the text and border of `.btn--secondary`. By default the primary colour, deepened only when it is too pale to read on a cream or grey band, so set it only for a brand colour the client insists on.
 - **`--btn-accent-text`** / **`--btn-accent-hover-text`** - the ink on `.btn--accent` (default the inverse text colour). Set a dark ink when the secondary colour is light (an orange or lime accent fails 4.5:1 with white).
 - **`--nav-name-color`**, **`--nav-title-size`**, **`--nav-title-transform`**, **`--nav-title-tracking`** - the brand name colour and the tagline under it (default heading colour; 16px uppercase, 0.08em tracking, capped at 0.03em on phones; **v1.7.24**). A long tagline in sentence case with no tracking stays on one line. Since **v1.7.24** no framework text is under 16px: `--text-xs` is 16px (was 13px), pinned by `api/tests/MinimumTextSizeTest.php`; never set a smaller size in a site's `theme.css`.
 - **`--font-signature`**, **`--signature-style`**, **`--signature-size`** - the `.signature` line in a split (default the heading font, italic, `--text-xl`). For a handwritten signature import a script font (e.g. Caveat) in `theme.css` and set `--signature-style: normal`.

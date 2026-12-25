@@ -93,6 +93,32 @@
   }
 
   /* -----------------------------------------
+     DESKTOP NAV DROPDOWNS FROM THE KEYBOARD (v1.7.33)
+     A mouse opens them on hover (CSS). On the parent button Enter, Space or a
+     tap opens and closes the menu; Escape closes it and goes back to the
+     button; moving on past the last link, or a click elsewhere, closes it.
+     ----------------------------------------- */
+  document.querySelectorAll('.nav__dropdown').forEach(function (dropdown) {
+    var trigger = dropdown.querySelector('button.nav__link');
+    if (!trigger || !dropdown.querySelector('.nav__dropdown-menu')) return;
+    function setOpen(open) { trigger.setAttribute('aria-expanded', String(open)); }
+    function isOpen() { return trigger.getAttribute('aria-expanded') === 'true'; }
+    trigger.addEventListener('click', function () { setOpen(!isOpen()); });
+    dropdown.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !isOpen()) return;
+      setOpen(false);
+      trigger.focus();
+    });
+    dropdown.addEventListener('focusout', function (e) {
+      if (!dropdown.contains(e.relatedTarget)) setOpen(false);
+    });
+    dropdown.addEventListener('mouseleave', function () { setOpen(false); });
+    document.addEventListener('click', function (e) {
+      if (!dropdown.contains(e.target)) setOpen(false);
+    });
+  });
+
+  /* -----------------------------------------
      COMPACT HEADER
      Shows compact bar when scrolled past the main
      header. Full header visible when at top of page.
@@ -462,7 +488,8 @@
      ----------------------------------------- */
   var animatedHeading = document.querySelector('.hero__heading--animate');
   if (animatedHeading) {
-    var prefersReducedMotionH = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var prefersReducedMotionH = !!animatedHeading.closest('[data-motion="off"]') ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (prefersReducedMotionH) {
       // Skip animation — just make sure the heading is visible
       animatedHeading.classList.add('anim-in');
@@ -619,9 +646,9 @@
   }
 
   /* -----------------------------------------
-     COOKIE CONSENT BANNER
-     Show banner if not previously accepted.
-     Store preference in localStorage.
+     COOKIE NOTICE
+     Shown until someone presses its button. That choice is kept in
+     localStorage, which is what cookies-policy.html tells visitors.
      ----------------------------------------- */
   var cookieBanner = document.querySelector('.cookie-banner');
   if (cookieBanner) {
@@ -698,6 +725,8 @@
 
   function motionEach(list, fn) { Array.prototype.forEach.call(list, fn); }
   function motionBelowFold(el) { return el.getBoundingClientRect().top > window.innerHeight; }
+  // data-motion="off" on anything around an element (or on <html>) keeps all of it still. The WordPress
+  // theme prints it on <html> for anyone who can edit the page, so no word is ever split while it is edited.
   function motionOff(el) { return !!el.closest('[data-motion="off"]'); }
 
   // Wrap every word of an element's text in a span (or a span in a span).
@@ -735,7 +764,7 @@
   /* Hero entrance: the heading's words rise line by line. The rest of the
      entrance is CSS only (.hero--entrance). */
   var riseHeading = document.querySelector('.hero--entrance .hero__heading');
-  if (riseHeading && !motionReduced && !riseHeading.classList.contains('hero__heading--animate')) {
+  if (riseHeading && !motionReduced && !motionOff(riseHeading) && !riseHeading.classList.contains('hero__heading--animate')) {
     var riseWords = motionSplitWords(riseHeading, 'rise', 'rise__in');
     var riseLineTop = null;
     var riseLine = -1;
@@ -809,7 +838,7 @@
      middle. The start and end points are pulled in when the page cannot
      scroll that far, so a quote at the very top or bottom of a page still
      runs from fully dim to fully lit. */
-  var scrubTexts = document.querySelectorAll('.blockquote--scrub .blockquote__text');
+  var scrubTexts = Array.prototype.filter.call(document.querySelectorAll('.blockquote--scrub .blockquote__text'), function (el) { return !motionOff(el); });
   if (scrubTexts.length && !motionReduced) {
     var scrubs = [];
     motionEach(scrubTexts, function (el) {

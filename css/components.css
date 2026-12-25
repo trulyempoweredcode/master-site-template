@@ -97,6 +97,12 @@
 .nav__link {
   font-family: var(--font-ui, inherit); /* v1.7.32 hook */
   font-size: var(--text-base);
+  /* 1.7.33: 1.7.32 dropped the next four by accident. Without position the line
+     under the current page (::after) measured itself against the whole header. */
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+  transition: color var(--transition-fast);
+  position: relative;
   padding: var(--space-xs) 0;
   white-space: nowrap;
 }
@@ -272,6 +278,9 @@
   position: relative;
 }
 
+/* 1.7.33: a parent item is a .nav__link too, so its size, weight, colour, font and
+   padding come from there. It used to inherit the body's size and sat 2px bigger
+   than its neighbours. */
 .nav__link--has-children {
   display: inline-flex;
   align-items: center;
@@ -279,11 +288,6 @@
   background: none;
   border: none;
   cursor: pointer;
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  color: inherit;
-  padding: 0;
 }
 
 .nav__chevron {
@@ -306,11 +310,6 @@
   background: none;
   border: none;
   cursor: pointer;
-  font-family: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  color: inherit;
-  padding: 0;
 }
 
 .nav__dropdown-trigger .nav__chevron {
@@ -321,6 +320,10 @@
 }
 
 .nav__dropdown:hover .nav__dropdown-trigger .nav__chevron {
+  transform: rotate(180deg);
+}
+
+.nav__dropdown-trigger[aria-expanded="true"] .nav__chevron {
   transform: rotate(180deg);
 }
 
@@ -343,6 +346,20 @@
 }
 
 .nav__dropdown:hover .nav__dropdown-menu {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 1.7.33: from the keyboard. Enter or Space on the parent button opens the menu
+   (main.js sets aria-expanded, Escape closes it). Where the parent is a link
+   there is nothing to press, so reaching it with Tab opens the menu. */
+.nav__dropdown > [aria-expanded="true"] ~ .nav__dropdown-menu {
+  opacity: 1;
+  visibility: visible;
+}
+
+.nav__dropdown:has(> a:focus-visible) .nav__dropdown-menu,
+.nav__dropdown:has(.nav__dropdown-menu a:focus-visible) .nav__dropdown-menu {
   opacity: 1;
   visibility: visible;
 }

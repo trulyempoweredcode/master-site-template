@@ -31,6 +31,31 @@
   <link rel="stylesheet" href="css/theme.css">
   <!-- PROFILE:schema -->
   <!-- /PROFILE:schema -->
+<script type="application/ld+json" data-te-schema="1">
+{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "BreadcrumbList",
+            "@id": "{{SITE_URL}}/blog.html#breadcrumb",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Home",
+                    "item": "{{SITE_URL}}/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "Blog",
+                    "item": "{{SITE_URL}}/blog.html"
+                }
+            ]
+        }
+    ]
+}
+</script>
 </head>
 <body>
 
@@ -176,11 +201,11 @@
     <p>Website design by <a href="https://www.therapywebgenie.com/website-design/" target="_blank" rel="noopener nofollow">Therapy Webgenie</a></p>
   </div>
 
-  <!-- Cookie Consent -->
-  <div class="cookie-banner" role="dialog" aria-label="Cookie consent">
+  <!-- Cookie Notice -->
+  <div class="cookie-banner" role="dialog" aria-label="Cookie notice">
     <div class="cookie-banner__inner">
-      <p class="cookie-banner__text">We use cookies to improve your experience. See our <a href="cookies-policy.html">cookie policy</a> for details.</p>
-      <div class="cookie-banner__buttons"><button class="cookie-banner__accept">Accept</button><button class="cookie-banner__decline">Decline</button></div>
+      <p class="cookie-banner__text">This website does not use advertising or tracking cookies of its own. See our <a href="cookies-policy.html">cookie policy</a> for details.</p>
+      <div class="cookie-banner__buttons"><button class="cookie-banner__accept">OK</button></div>
     </div>
   </div>
 

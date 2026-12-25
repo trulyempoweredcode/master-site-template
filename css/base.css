@@ -291,14 +291,26 @@ strong {
   border-color: var(--color-primary-dark);
 }
 
+/* 1.7.33: the outline button's words sit straight on the page, and seven of the
+   library's palettes were under 4.5:1 there (Calm Sage 3.99:1 on its grey band).
+   --btn-ink is the primary colour held at a depth that reads on every pale
+   background: a primary already that deep is used exactly as it is. A site can
+   set --btn-outline-color to choose its own. */
 .btn--secondary {
+  --btn-ink: var(--color-primary-dark);
   background-color: transparent;
-  color: var(--color-primary);
-  border-color: var(--color-primary);
+  color: var(--btn-outline-color, var(--btn-ink));
+  border-color: var(--btn-outline-color, var(--btn-ink));
+}
+
+@supports (color: oklch(from red min(l, 0.5) c h)) {
+  .btn--secondary {
+    --btn-ink: oklch(from var(--color-primary) min(l, 0.51) c h);
+  }
 }
 
 .btn--secondary:hover {
-  background-color: var(--color-primary);
+  background-color: var(--btn-outline-color, var(--btn-ink));
   color: var(--color-text-inverse);
 }
 
