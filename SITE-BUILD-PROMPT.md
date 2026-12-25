@@ -336,16 +336,16 @@ gate's input.
 **This runs on every build, whatever the brief's Photos value says.** A grey placeholder, an empty image slot, a stock-photo look, or an image visibly softer than the slot it sits in is a build failure. The order is always: use a REAL client asset first, and generate only for genuine gaps.
 
 1. **Enumerate what already exists before generating anything.** Scenario 1: the raw-HTML asset sweep in Phase 1a (WebFetch strips `<img>` and background URLs — pull raw HTML, grep for image refs, probe the common asset folders). Scenario 2: everything in the content folder. Download them, **open and look at them**, and identify the practitioner headshot, premises, signage/logo and their real work. A real client photo beats a generated one every time.
-   - **A poor practitioner portrait is improved, never requested again (Rick, 30-09-2026).** Soft, small, badly lit or a snapshot: follow `wordpress-master/PORTRAIT-ENHANCE.md` (Higgsfield's best ChatGPT image model, identity locked). The original stays on the page; the improved one is offered to the client beside it and used only on their yes.
-2. **Generate the remaining gaps** with the Gemini image tool — do not ask permission first, just do it.
+   - **A poor practitioner portrait is improved, never requested again (Rick, 30-09-2026).** Soft, small, badly lit or a snapshot: follow `wordpress-master/PORTRAIT-ENHANCE.md` (since 12-11-2026 the WHAT engine's OpenAI photo polish on a WHAT server, never Higgsfield; identity locked). The original stays on the page; the improved one is offered to the client beside it and used only on their yes.
+2. **Generate the remaining gaps** with the picture tool (OpenAI; Rick, 24-12-2026: never Google Gemini) — do not ask permission first, just do it.
 
-**Tool:** `node tools/generate-image.js` (in project root). Key `GEMINI_API_KEY` in `Ai-Editor/.env`, read at use time and never pasted anywhere.
+**Tool:** `node tools/generate-image.js` (in project root). Key `OPENAI_API_KEY`: in GitHub's builds it is already set; on the PC it is read from `Ai-Editor/.env`. Never pasted anywhere. Every picture is paid for: the tool prints the cost and stops at $5 a run.
 
-**Model choice is not optional.** The tool defaults to `flash` (`gemini-2.5-flash-image`), which is **hard-capped at 1344×768 no matter what `--size` says — the size flag is inert on that model**. That cap is why a chunk of the existing fleet has soft heroes.
-- **Heroes, page headers, full-width bands, CTA backgrounds → `-m pro`** (`gemini-3-pro-image-preview`, up to 5504×3072).
-- Cards, thumbnails and small splits → `flash` is fine.
+**Choose the model and size for the slot.** The default (`flare`, 2048px on the long edge) suits most slots.
+- **Heroes, page headers, full-width bands, CTA backgrounds → `-m sunburst -s 4K`** (3840px on the long edge).
+- Cards, thumbnails and small splits → the default is fine.
 
-**Always downscale the pro output before it ships.** It returns ~5500px on the long edge at 7-10 MB; that must never reach a client repo. Cover-crop to the slot's aspect, resize to roughly 2× the rendered slot width, save JPEG q82-84 (heroes 82, portraits/cards 84). Target under ~440 KB per file. `wordpress-master/scripts/post-process-media.py` is the worked example of this pass (its target table is WP-specific, but the crop-then-resize-then-compress logic is what to copy).
+**Always downscale the output before it ships.** A 4K picture is many MB; that must never reach a client repo. Cover-crop to the slot's aspect, resize to roughly 2× the rendered slot width, save JPEG q82-84 (heroes 82, portraits/cards 84). Target under ~440 KB per file. `wordpress-master/scripts/post-process-media.py` is the worked example of this pass (its target table is WP-specific, but the crop-then-resize-then-compress logic is what to copy).
 
 **THE ONE EXCEPTION — never generate over, or AI-upscale, a documentary or archival photograph.** Real people, real artworks, real events, real premises, medical or legal records. Generative models invent detail, and inventing detail inside a record of something real fabricates evidence. Ship those at native size, build the slot resolution-agnostic (`background-size: cover`, no fixed pixel assumptions), keep the original filename as the swap key, and flag it in the content checklist.
 
@@ -353,8 +353,8 @@ gate's input.
 1. From Phase 1 analysis, list every image the build needs (hero, split sections, service cards, page headers, CTAs) and mark each one *real asset* or *gap*.
 2. Write a batch file at `{site-dir}/images.json` with prompts tailored to the client's industry and content, for the gaps only.
 3. Set `--style` from the brief's **Image style** (warm, professional, clinical, lifestyle, luxury, rustic, minimal, vibrant).
-4. Run `node tools/generate-image.js --batch {site-dir}/images.json`, adding `-m pro` on the hero/full-width entries.
-5. Downscale the pro outputs, then **look at every generated image** before it goes in a page.
+4. Run `node tools/generate-image.js --batch {site-dir}/images.json`, with `"model": "sunburst", "size": "4K"` on the hero/full-width entries.
+5. Downscale the outputs, then **look at every generated image** before it goes in a page.
 6. Delete `images.json` after generation (build artifact, not a site file).
 
 **Prompt writing tips:**
@@ -800,7 +800,7 @@ Creating the repo and publishing the preview is part of the build — do NOT ask
    (PRIVATE: it only stores the code. No website of ours is served from GitHub, whose terms ban business sites: Rick, 22-12-2026. If the repo already exists, instead: `git remote add origin git@github.com:trulyempoweredcode/{domain}.git` then `git push -u origin main`.)
 4. Publish the preview on our own 20i hosting, from the Ai-Editor folder: `python scripts/publish_preview.py {domain}`
    It copies the site, asks for every page and exits 1 if any does not answer. Run it again after EVERY change; a git push alone never updates the preview. NEVER turn on GitHub Pages.
-5. Report the preview URL: `https://previews.pwgdemos.co.uk/{domain}/` (it shows at once; search engines are told to stay away).
+5. Report the preview URL: `https://{domain up to its first dot}.prodemo.website/`, printed by that command (it shows at once; search engines are told to stay away).
 
 ---
 
